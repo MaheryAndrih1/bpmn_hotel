@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Chambres - Gestion Hôtel{% endblock %}
+
+{% block content %}
+<h2>🛏️ Liste des Chambres</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>N° Chambre</th>
+            <th>Catégorie</th>
+            <th>Tarif/Nuit</th>
+            <th>Statut</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for chambre in chambres %}
+        <tr>
+            <td>{{ chambre.numero }}</td>
+            <td>{{ chambre.categorie.get_nom_display }}</td>
+            <td>{{ chambre.categorie.tarif_par_nuit }}€</td>
+            <td>
+                {% if chambre.statut == 'PROPRE' %}
+                    <span class="status-propre">● {{ chambre.get_statut_display }}</span>
+                {% elif chambre.statut == 'OCCUPEE' %}
+                    <span class="status-occupee">● {{ chambre.get_statut_display }}</span>
+                {% elif chambre.statut == 'EN_MENAGE' %}
+                    <span class="status-menage">● {{ chambre.get_statut_display }}</span>
+                {% else %}
+                    <span class="status-sale">● {{ chambre.get_statut_display }}</span>
+                {% endif %}
+            </td>
+            <td><a href="/chambres/{{ chambre.id }}/" class="btn">Voir</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" style="text-align: center; color: #999;">Aucune chambre</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

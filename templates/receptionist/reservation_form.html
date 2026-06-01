@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Créer Réservation - Gestion Hôtel{% endblock %}
+
+{% block content %}
+<h2>➕ Créer une Nouvelle Réservation</h2>
+
+<form method="post" style="max-width: 600px;">
+    {% csrf_token %}
+    
+    <div style="margin-bottom: 20px;">
+        <label for="id_client" style="display: block; margin-bottom: 5px;">
+            <strong>Client:</strong>
+        </label>
+        {{ form.client }}
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <label for="id_chambre" style="display: block; margin-bottom: 5px;">
+            <strong>Chambre:</strong>
+        </label>
+        {{ form.chambre }}
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <label for="id_date_arrivee" style="display: block; margin-bottom: 5px;">
+            <strong>Date d'Arrivée:</strong>
+        </label>
+        {{ form.date_arrivee }}
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <label for="id_date_depart" style="display: block; margin-bottom: 5px;">
+            <strong>Date de Départ:</strong>
+        </label>
+        {{ form.date_depart }}
+    </div>
+    
+    {% if form.errors %}
+    <div style="background-color: #fee; padding: 10px; border-radius: 4px; color: red; margin-bottom: 20px;">
+        <strong>Erreurs:</strong>
+        {{ form.errors }}
+    </div>
+    {% endif %}
+    
+    <button type="submit" class="btn" style="padding: 12px 30px; font-size: 16px;">
+        ✓ Créer Réservation
+    </button>
+    <a href="/reservations/" class="btn" style="padding: 12px 30px; font-size: 16px; background-color: #999;">
+        ✕ Annuler
+    </a>
+</form>
+
+{% endblock %}

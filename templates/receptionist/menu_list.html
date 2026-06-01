@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Menus Restaurant - Gestion Hôtel{% endblock %}
+
+{% block content %}
+<h2>🍽️ Menus Restaurant</h2>
+
+<div class="container">
+    {% for menu in menus %}
+    <div class="card">
+        <h3>{{ menu.nom }}</h3>
+        <p>{{ menu.description }}</p>
+        <p style="font-size: 18px; margin: 10px 0;"><strong>{{ menu.prix }}€</strong></p>
+        <button style="width: 100%; margin-top: 10px;">Ajouter au panier</button>
+    </div>
+    {% empty %}
+    <p style="grid-column: 1/-1; text-align: center; color: #999;">Aucun menu disponible</p>
+    {% endfor %}
+</div>
+
+<a href="/commandes/create/" class="btn" style="margin-top: 20px;">🛒 Nouvelle Commande</a>
+
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Créer Commande - Gestion Hôtel{% endblock %}
+
+{% block content %}
+<h2>🛒 Créer une Commande Restaurant</h2>
+
+<form method="post" style="max-width: 600px;">
+    {% csrf_token %}
+    
+    <div style="margin-bottom: 20px;">
+        <label for="id_reservation" style="display: block; margin-bottom: 5px;">
+            <strong>Réservation (optionnel):</strong>
+        </label>
+        {{ form.reservation }}
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <label for="id_client" style="display: block; margin-bottom: 5px;">
+            <strong>Client (optionnel):</strong>
+        </label>
+        {{ form.client }}
+    </div>
+    
+    {% if form.errors %}
+    <div style="background-color: #fee; padding: 10px; border-radius: 4px; color: red; margin-bottom: 20px;">
+        {{ form.errors }}
+    </div>
+    {% endif %}
+    
+    <button type="submit" class="btn">✓ Créer Commande</button>
+    <a href="/commandes/" class="btn" style="background-color: #999;">✕ Annuler</a>
+</form>
+
+{% endblock %}

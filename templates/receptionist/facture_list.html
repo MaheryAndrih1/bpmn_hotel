@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Factures - Gestion Hôtel{% endblock %}
+
+{% block content %}
+<h2>💳 Liste des Factures</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>N° Facture</th>
+            <th>Client</th>
+            <th>Chambre</th>
+            <th>Montant</th>
+            <th>Statut</th>
+            <th>Date</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for facture in factures %}
+        <tr>
+            <td>{{ facture.numero }}</td>
+            <td>{{ facture.reservation.client.prenom }} {{ facture.reservation.client.nom }}</td>
+            <td>{{ facture.reservation.chambre.numero }}</td>
+            <td>{{ facture.montant_total }}€</td>
+            <td>{{ facture.get_statut_display }}</td>
+            <td>{{ facture.date_emission|date:"d/m/Y" }}</td>
+            <td><a href="/factures/{{ facture.id }}/" class="btn">Voir</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7" style="text-align: center; color: #999;">Aucune facture</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

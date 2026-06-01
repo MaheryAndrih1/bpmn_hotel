@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Détail Facture - Gestion Hôtel{% endblock %}
+
+{% block content %}
+<h2>💳 Facture {{ facture.numero }}</h2>
+
+<div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div>
+            <strong>Client:</strong>
+            <p>{{ facture.reservation.client.prenom }} {{ facture.reservation.client.nom }}</p>
+            
+            <strong>Email:</strong>
+            <p>{{ facture.reservation.client.email }}</p>
+        </div>
+        
+        <div>
+            <strong>Chambre:</strong>
+            <p>{{ facture.reservation.chambre.numero }} ({{ facture.reservation.chambre.categorie.get_nom_display }})</p>
+            
+            <strong>Dates:</strong>
+            <p>{{ facture.reservation.date_arrivee|date:"d/m/Y" }} - {{ facture.reservation.date_depart|date:"d/m/Y" }}</p>
+        </div>
+    </div>
+</div>
+
+<h3>💰 Montants</h3>
+
+<table>
+    <tr>
+        <td><strong>Chambre:</strong></td>
+        <td style="text-align: right;">{{ facture.montant_chambre }}€</td>
+    </tr>
+    <tr>
+        <td><strong>Restaurant:</strong></td>
+        <td style="text-align: right;">{{ facture.montant_restaurant }}€</td>
+    </tr>
+    <tr style="background-color: #e8f5e9;">
+        <td><strong>TOTAL:</strong></td>
+        <td style="text-align: right; font-size: 18px;"><strong>{{ facture.montant_total }}€</strong></td>
+    </tr>
+</table>
+
+<p><strong>Statut:</strong> {{ facture.get_statut_display }}</p>
+
+{% if facture.statut == 'EMISE' %}
+<form method="post" action="/factures/{{ facture.id }}/payer/" style="margin-top: 20px;">
+    {% csrf_token %}
+    <button type="submit" class="btn" style="padding: 12px 30px;">
+        💳 Marquer comme Payée
+    </button>
+</form>
+{% endif %}
+
+<a href="/factures/" class="btn" style="margin-top: 20px;">← Retour</a>
+
+{% endblock %}

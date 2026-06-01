@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - Gestion Hôtel{% endblock %}
+
+{% block content %}
+<h2>Bienvenue dans le Système de Gestion Hôtel & Restaurant</h2>
+
+<div class="container">
+    <div class="card">
+        <h3>📅 Réservations Actives</h3>
+        <p>{{ reservations_actives }}</p>
+        <a href="/reservations/" class="btn" style="display: block; margin-top: 10px;">Voir plus</a>
+    </div>
+    
+    <div class="card">
+        <h3>🛏️ Chambres Disponibles</h3>
+        <p>{{ chambres_disponibles }} / {{ total_chambres }}</p>
+        <a href="/chambres/" class="btn" style="display: block; margin-top: 10px;">Voir plus</a>
+    </div>
+    
+    <div class="card">
+        <h3>💳 Factures Non Payées</h3>
+        <p>{{ factures_non_payees }}</p>
+        <a href="/factures/" class="btn" style="display: block; margin-top: 10px;">Voir plus</a>
+    </div>
+</div>
+
+<hr style="margin: 30px 0;">
+
+<h2>Actions Rapides</h2>
+<div class="container">
+    <a href="/reservations/create/" class="btn" style="padding: 15px; font-size: 16px;">
+        ➕ Nouvelle Réservation
+    </a>
+    <a href="/menage/create/" class="btn" style="padding: 15px; font-size: 16px;">
+        🧹 Enregistrer Ménage
+    </a>
+    <a href="/commandes/create/" class="btn" style="padding: 15px; font-size: 16px;">
+        🍽️ Nouvelle Commande Restaurant
+    </a>
+    <a href="/tableau-bord/" class="btn" style="padding: 15px; font-size: 16px;">
+        📊 Tableau de Bord
+    </a>
+</div>
+
+<hr style="margin: 30px 0;">
+
+<h2>📋 Workflow du Système</h2>
+
+<h3>Processus Principal (Hôtel)</h3>
+<ol>
+    <li><strong>Réservation Web:</strong> Client réserve via site web → Vérifier disponibilité</li>
+    <li><strong>Sélection:</strong> Choisir catégorie (Standard/Senior/Prestige)</li>
+    <li><strong>Enregistrement:</strong> Enregistrer identité du client</li>
+    <li><strong>Facturation:</strong> Réceptionniste émet facture → Encaisser paiement</li>
+    <li><strong>Confirmation:</strong> Réservation confirmée, chambre occupée</li>
+    <li><strong>Nuits:</strong> Client occupe chambre → Articles consommés chaque nuit</li>
+    <li><strong>Départ:</strong> Client quitte la chambre</li>
+    <li><strong>Parallélisation:</strong>
+        <ul>
+            <li>🧹 <strong>Ménage:</strong> Nettoyage + Renouvellement articles (4 par chambre)</li>
+            <li>📊 <strong>Comptabilité:</strong> Vérification stock + Compte du jour + Tableau de bord</li>
+        </ul>
+    </li>
+    <li><strong>Fin:</strong> Chambre propre et disponible</li>
+</ol>
+
+<h3>Processus Restaurant</h3>
+<ol>
+    <li>Client consulte menus (site/Facebook)</li>
+    <li>Client passe commande</li>
+    <li>Si client a réservation chambre → Additionner avec facture chambre</li>
+    <li>Sinon → Créer facture restaurant séparée</li>
+    <li>Restaurant prépare et sert</li>
+</ol>
+
+<h3>Articles par Chambre</h3>
+<ul>
+    <li>✓ Gel Douche (1)</li>
+    <li>✓ Papier Hygiénique (1)</li>
+    <li>✓ Pantoufles (1)</li>
+    <li>✓ Broches à Dents (1)</li>
+</ul>
+
+<h3>Catégories de Chambres</h3>
+<ul>
+    <li>🟦 <strong>Standard:</strong> Chambres basiques (tarif: 50€/nuit)</li>
+    <li>🟩 <strong>Suite Senior:</strong> Chambres confort (tarif: 80€/nuit)</li>
+    <li>🟥 <strong>Suite Prestige:</strong> Suites luxe (tarif: 120€/nuit)</li>
+</ul>
+
+<hr style="margin: 30px 0;">
+
+<h2>📊 Statuts Chambre</h2>
+<ul>
+    <li><span class="status-propre">🟢 PROPRE</span> - Chambre disponible pour réservation</li>
+    <li><span class="status-occupee">🟠 OCCUPEE</span> - Client dans la chambre</li>
+    <li><span class="status-menage">🔵 EN_MENAGE</span> - Nettoyage en cours</li>
+    <li><span class="status-sale">🔴 SALE</span> - Besoin de nettoyage</li>
+</ul>
+
+<hr style="margin: 30px 0;">
+
+<h2>🔐 Administration</h2>
+<p>Accédez à l'interface d'administration pour gérer tous les éléments du système:</p>
+<a href="/admin/" class="btn">Aller à l'Administration</a>
+
+{% endblock %}

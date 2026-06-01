@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Enregistrer Ménage - Gestion Hôtel{% endblock %}
+
+{% block content %}
+<h2>🧹 Enregistrer Opération de Ménage</h2>
+
+<form method="post" style="max-width: 600px;">
+    {% csrf_token %}
+    
+    <div style="margin-bottom: 20px;">
+        <label for="id_chambre" style="display: block; margin-bottom: 5px;">
+            <strong>Chambre:</strong>
+        </label>
+        {{ form.chambre }}
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <label for="id_nettoyeuse" style="display: block; margin-bottom: 5px;">
+            <strong>Nettoyeuse:</strong>
+        </label>
+        {{ form.nettoyeuse }}
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <label style="display: block; margin-bottom: 5px;">
+            <strong>Articles Remis:</strong>
+        </label>
+        {{ form.articles_remis }}
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <label for="id_notes" style="display: block; margin-bottom: 5px;">
+            <strong>Notes:</strong>
+        </label>
+        {{ form.notes }}
+    </div>
+    
+    {% if form.errors %}
+    <div style="background-color: #fee; padding: 10px; border-radius: 4px; color: red; margin-bottom: 20px;">
+        {{ form.errors }}
+    </div>
+    {% endif %}
+    
+    <button type="submit" class="btn">✓ Enregistrer Ménage</button>
+    <a href="/chambres/" class="btn" style="background-color: #999;">✕ Annuler</a>
+</form>
+
+{% endblock %}

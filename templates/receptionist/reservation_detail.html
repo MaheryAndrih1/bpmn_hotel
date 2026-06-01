@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Détail Réservation - Gestion Hôtel{% endblock %}
+
+{% block content %}
+<h2>📋 Détail Réservation #{{ reservation.id }}</h2>
+
+<div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div>
+            <strong>Client:</strong>
+            <p>{{ reservation.client.prenom }} {{ reservation.client.nom }}</p>
+            
+            <strong>Email:</strong>
+            <p>{{ reservation.client.email }}</p>
+            
+            <strong>Téléphone:</strong>
+            <p>{{ reservation.client.telephone }}</p>
+            
+            <strong>N° Identité:</strong>
+            <p>{{ reservation.client.numero_identite }}</p>
+        </div>
+        
+        <div>
+            <strong>Chambre:</strong>
+            <p>{{ reservation.chambre.numero }} ({{ reservation.chambre.get_categorie_display }})</p>
+            
+            <strong>Statut:</strong>
+            <p>{{ reservation.get_statut_display }}</p>
+            
+            <strong>Arrivée:</strong>
+            <p>{{ reservation.date_arrivee|date:"d/m/Y" }}</p>
+            
+            <strong>Départ:</strong>
+            <p>{{ reservation.date_depart|date:"d/m/Y" }}</p>
+            
+            <strong>Nombre de Nuits:</strong>
+            <p>{{ reservation.nombre_nuits }}</p>
+        </div>
+    </div>
+</div>
+
+<a href="/reservations/" class="btn">← Retour</a>
+
+{% endblock %}

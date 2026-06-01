@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestion Hôtel & Restaurant{% endblock %}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        nav {
+            background-color: #333;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        nav a {
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-right: 1px solid #555;
+            transition: background-color 0.3s;
+        }
+        nav a:hover {
+            background-color: #667eea;
+        }
+        main {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card h3 {
+            margin-bottom: 10px;
+        }
+        .card p {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        footer {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+        button, a.btn {
+            background-color: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: background-color 0.3s;
+        }
+        button:hover, a.btn:hover {
+            background-color: #764ba2;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        table th, table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        table th {
+            background-color: #667eea;
+            color: white;
+        }
+        table tr:hover {
+            background-color: #f9f9f9;
+        }
+        .status-propre { color: green; }
+        .status-occupee { color: orange; }
+        .status-menage { color: blue; }
+        .status-sale { color: red; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🏨 Gestion Hôtel & Restaurant</h1>
+        <p>Système de gestion complet basé sur BPMN</p>
+    </header>
+    
+    <nav>
+        <a href="/">🏠 Accueil</a>
+        <a href="/admin/">⚙️ Administration</a>
+        <a href="/reservations/">📅 Réservations</a>
+        <a href="/chambres/">🛏️ Chambres</a>
+        <a href="/factures/">💳 Factures</a>
+        <a href="/tableau-bord/">📊 Tableau de Bord</a>
+        <a href="/menus/">🍽️ Menus</a>
+        <a href="/commandes/">🛒 Commandes</a>
+    </nav>
+    
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+    
+    <footer>
+        <p>&copy; 2026 - Cours UML L3 - BPMN Hotel Management System</p>
+    </footer>
+</body>
+</html>

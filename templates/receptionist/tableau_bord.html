@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de Bord - Gestion Hôtel{% endblock %}
+
+{% block content %}
+<h2>📊 Tableau de Bord Comptable</h2>
+
+<form method="get" style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+    <label>
+        Période du 
+        <input type="date" name="date_debut" value="{{ date_debut }}" style="padding: 5px;">
+        au
+        <input type="date" name="date_fin" value="{{ date_fin }}" style="padding: 5px;">
+    </label>
+    <button type="submit" class="btn" style="margin-left: 10px;">Filtrer</button>
+</form>
+
+<h3>📈 Statistiques</h3>
+
+<div class="container">
+    <div class="card">
+        <h3>Factures</h3>
+        <p>{{ stats.total_factures }}</p>
+    </div>
+    
+    <div class="card">
+        <h3>Montant Total</h3>
+        <p>{{ stats.montant_total }}€</p>
+    </div>
+    
+    <div class="card">
+        <h3>Chambre</h3>
+        <p>{{ stats.montant_chambre }}€</p>
+    </div>
+    
+    <div class="card">
+        <h3>Restaurant</h3>
+        <p>{{ stats.montant_restaurant }}€</p>
+    </div>
+    
+    <div class="card">
+        <h3>Payées</h3>
+        <p>{{ stats.factures_payees }}</p>
+    </div>
+    
+    <div class="card">
+        <h3>Chambres Vendues</h3>
+        <p>{{ stats.chambres_vendues }}</p>
+    </div>
+</div>
+
+<h3>📦 Stock par Catégorie</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Catégorie</th>
+            <th>Chambres</th>
+            <th>Gel Douche</th>
+            <th>Papier Hygiénique</th>
+            <th>Pantoufles</th>
+            <th>Broches Dents</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for categorie, data in stock_par_categorie.items %}
+        <tr>
+            <td><strong>{{ categorie }}</strong></td>
+            <td>{{ data.nombre_chambres }}</td>
+            <td>{{ data.articles.Gel|default:0 }}</td>
+            <td>{{ data.articles.Papier|default:0 }}</td>
+            <td>{{ data.articles.Pantoufles|default:0 }}</td>
+            <td>{{ data.articles.Broches|default:0 }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>📋 Factures Détail</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>N° Facture</th>
+            <th>Client</th>
+            <th>Chambre</th>
+            <th>Montant Chambre</th>
+            <th>Montant Restaurant</th>
+            <th>Total</th>
+            <th>Statut</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for facture in factures %}
+        <tr>
+            <td>{{ facture.numero }}</td>
+            <td>{{ facture.reservation.client.prenom }} {{ facture.reservation.client.nom }}</td>
+            <td>{{ facture.reservation.chambre.numero }}</td>
+            <td>{{ facture.montant_chambre }}€</td>
+            <td>{{ facture.montant_restaurant }}€</td>
+            <td><strong>{{ facture.montant_total }}€</strong></td>
+            <td>{{ facture.get_statut_display }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7" style="text-align: center; color: #999;">Aucune facture pour cette période</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

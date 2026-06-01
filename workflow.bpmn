@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" 
+                   xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" 
+                   xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" 
+                   xmlns:di="http://www.omg.org/spec/DD/20100524/DI" 
+                   id="Definitions_1" 
+                   targetNamespace="http://bpmn.io/schema/bpmn">
+  
+  <!-- ========================================================================
+       PROCESSUS PRINCIPAL DE L'HÔTEL
+       ======================================================================== -->
+  <bpmn:process id="HotelProcess" isExecutable="false" name="Processus Gestion Hôtel">
+    
+    <!-- DÉBUT -->
+    <bpmn:startEvent id="StartEvent" name="Client réserve une chambre">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    
+    <!-- RÉSERVATION WEB -->
+    <bpmn:task id="Task_Reservation" name="Client réserve via site web">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- VÉRIFICATION DISPONIBILITÉ -->
+    <bpmn:task id="Task_CheckAvailability" name="Vérifier disponibilité chambres">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- CHOIX DE CATÉGORIE -->
+    <bpmn:task id="Task_SelectCategory" name="Sélectionner catégorie (Standard/Senior/Prestige)">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- ENREGISTREMENT CLIENT -->
+    <bpmn:task id="Task_RegisterClient" name="Enregistrer/Vérifier identité du client">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- ÉMISSION FACTURE -->
+    <bpmn:task id="Task_IssueFacure" name="Réceptionniste émet facture">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- ENCAISSEMENT -->
+    <bpmn:task id="Task_Payment" name="Encaisser le montant">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- GATE: PAIEMENT OK? -->
+    <bpmn:exclusiveGateway id="Gateway_PaymentOK" name="Paiement accepté?">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8_YES</bpmn:outgoing>
+      <bpmn:outgoing>Flow_8_NO</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    
+    <!-- SI NON: ANNULER -->
+    <bpmn:task id="Task_CancelBooking" name="Annuler la réservation">
+      <bpmn:incoming>Flow_8_NO</bpmn:incoming>
+      <bpmn:outgoing>Flow_Cancel</bpmn:outgoing>
+    </bpmn:task>
+    
+    <bpmn:endEvent id="EndEvent_Cancelled" name="Réservation annulée">
+      <bpmn:incoming>Flow_Cancel</bpmn:incoming>
+    </bpmn:endEvent>
+    
+    <!-- SI OUI: CONFIRMER RÉSERVATION -->
+    <bpmn:task id="Task_ConfirmReservation" name="Confirmer réservation et accès chambre">
+      <bpmn:incoming>Flow_8_YES</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- CLIENT OCCUPE CHAMBRE -->
+    <bpmn:task id="Task_ClientOccupyRoom" name="Client occupe la chambre (nuit)">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- CONSOMMATION ARTICLES -->
+    <bpmn:task id="Task_ConsumptionArticles" name="Consommer articles: gel douche, papier, pantoufles, broches">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- GATE: DERNIER JOUR? -->
+    <bpmn:exclusiveGateway id="Gateway_LastNight" name="Dernier jour de réservation?">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12_YES</bpmn:outgoing>
+      <bpmn:outgoing>Flow_12_NO</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    
+    <!-- SI NON: Retour au lendemain -->
+    <bpmn:task id="Task_NextDay" name="Passer au jour suivant">
+      <bpmn:incoming>Flow_12_NO</bpmn:incoming>
+      <bpmn:outgoing>Flow_Loop</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- BOUCLE: Client occupe chambre à nouveau -->
+    <bpmn:sequenceFlow id="Flow_Loop" sourceRef="Task_NextDay" targetRef="Task_ClientOccupyRoom"/>
+    
+    <!-- SI OUI: Client part -->
+    <bpmn:task id="Task_ClientCheckout" name="Client quitte la chambre">
+      <bpmn:incoming>Flow_12_YES</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- TÂCHE PARALLÈLE: MÉNAGE ET COMPTABILITÉ -->
+    <bpmn:parallelGateway id="Gateway_Parallel_Split" name="Split - Ménage &amp; Comptabilité">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14_Menage</bpmn:outgoing>
+      <bpmn:outgoing>Flow_14_Comptable</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    
+    <!-- BRANCHE 1: MÉNAGE -->
+    <bpmn:task id="Task_Cleaning" name="Femme de ménage nettoie chambre">
+      <bpmn:incoming>Flow_14_Menage</bpmn:incoming>
+      <bpmn:outgoing>Flow_15_Menage</bpmn:outgoing>
+    </bpmn:task>
+    
+    <bpmn:task id="Task_ReplaceArticles" name="Remplacer articles (gel, papier, pantoufles, broches)">
+      <bpmn:incoming>Flow_15_Menage</bpmn:incoming>
+      <bpmn:outgoing>Flow_16_Menage</bpmn:outgoing>
+    </bpmn:task>
+    
+    <bpmn:task id="Task_NotifyReceptionist" name="Notifier réceptionniste: ménage complété">
+      <bpmn:incoming>Flow_16_Menage</bpmn:incoming>
+      <bpmn:outgoing>Flow_17_Menage</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- BRANCHE 2: COMPTABILITÉ -->
+    <bpmn:task id="Task_AccountantReceivesInvoice" name="Comptable reçoit copie facture">
+      <bpmn:incoming>Flow_14_Comptable</bpmn:incoming>
+      <bpmn:outgoing>Flow_15_Comptable</bpmn:outgoing>
+    </bpmn:task>
+    
+    <bpmn:task id="Task_VerifyStock" name="Vérifier stock articles pour chambres">
+      <bpmn:incoming>Flow_15_Comptable</bpmn:incoming>
+      <bpmn:outgoing>Flow_16_Comptable</bpmn:outgoing>
+    </bpmn:task>
+    
+    <bpmn:task id="Task_DailyAccountancy" name="Comptabilité: compter factures du jour">
+      <bpmn:incoming>Flow_16_Comptable</bpmn:incoming>
+      <bpmn:outgoing>Flow_17_Comptable</bpmn:outgoing>
+    </bpmn:task>
+    
+    <bpmn:task id="Task_GenerateDashboard" name="Générer tableau de bord (chambres/stock)">
+      <bpmn:incoming>Flow_17_Comptable</bpmn:incoming>
+      <bpmn:outgoing>Flow_18_Comptable</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- SYNCHRONISATION: Ménage et Comptabilité terminés -->
+    <bpmn:parallelGateway id="Gateway_Parallel_Join" name="Join - Ménage &amp; Comptabilité">
+      <bpmn:incoming>Flow_17_Menage</bpmn:incoming>
+      <bpmn:incoming>Flow_18_Comptable</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    
+    <!-- CHAMBRE MAINTENANT PROPRE -->
+    <bpmn:task id="Task_RoomClean" name="Chambre marquée PROPRE et disponible">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- FIN -->
+    <bpmn:endEvent id="EndEvent_Success" name="Réservation complète">
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+    </bpmn:endEvent>
+    
+    <!-- SÉQUENCES -->
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent" targetRef="Task_Reservation"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Reservation" targetRef="Task_CheckAvailability"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_CheckAvailability" targetRef="Task_SelectCategory"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_SelectCategory" targetRef="Task_RegisterClient"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_RegisterClient" targetRef="Task_IssueFacure"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_IssueFacure" targetRef="Task_Payment"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_Payment" targetRef="Gateway_PaymentOK"/>
+    <bpmn:sequenceFlow id="Flow_8_NO" sourceRef="Gateway_PaymentOK" targetRef="Task_CancelBooking" name="Non"/>
+    <bpmn:sequenceFlow id="Flow_8_YES" sourceRef="Gateway_PaymentOK" targetRef="Task_ConfirmReservation" name="Oui"/>
+    <bpmn:sequenceFlow id="Flow_Cancel" sourceRef="Task_CancelBooking" targetRef="EndEvent_Cancelled"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_ConfirmReservation" targetRef="Task_ClientOccupyRoom"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_ClientOccupyRoom" targetRef="Task_ConsumptionArticles"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_ConsumptionArticles" targetRef="Gateway_LastNight"/>
+    <bpmn:sequenceFlow id="Flow_12_NO" sourceRef="Gateway_LastNight" targetRef="Task_NextDay" name="Non"/>
+    <bpmn:sequenceFlow id="Flow_12_YES" sourceRef="Gateway_LastNight" targetRef="Task_ClientCheckout" name="Oui"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_ClientCheckout" targetRef="Gateway_Parallel_Split"/>
+    <bpmn:sequenceFlow id="Flow_14_Menage" sourceRef="Gateway_Parallel_Split" targetRef="Task_Cleaning"/>
+    <bpmn:sequenceFlow id="Flow_14_Comptable" sourceRef="Gateway_Parallel_Split" targetRef="Task_AccountantReceivesInvoice"/>
+    <bpmn:sequenceFlow id="Flow_15_Menage" sourceRef="Task_Cleaning" targetRef="Task_ReplaceArticles"/>
+    <bpmn:sequenceFlow id="Flow_15_Comptable" sourceRef="Task_AccountantReceivesInvoice" targetRef="Task_VerifyStock"/>
+    <bpmn:sequenceFlow id="Flow_16_Menage" sourceRef="Task_ReplaceArticles" targetRef="Task_NotifyReceptionist"/>
+    <bpmn:sequenceFlow id="Flow_16_Comptable" sourceRef="Task_VerifyStock" targetRef="Task_DailyAccountancy"/>
+    <bpmn:sequenceFlow id="Flow_17_Menage" sourceRef="Task_NotifyReceptionist" targetRef="Gateway_Parallel_Join"/>
+    <bpmn:sequenceFlow id="Flow_17_Comptable" sourceRef="Task_DailyAccountancy" targetRef="Task_GenerateDashboard"/>
+    <bpmn:sequenceFlow id="Flow_18_Comptable" sourceRef="Task_GenerateDashboard" targetRef="Gateway_Parallel_Join"/>
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Gateway_Parallel_Join" targetRef="Task_RoomClean"/>
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="Task_RoomClean" targetRef="EndEvent_Success"/>
+    
+  </bpmn:process>
+
+  <!-- ========================================================================
+       PROCESSUS RESTAURANT
+       ======================================================================== -->
+  <bpmn:process id="RestaurantProcess" isExecutable="false" name="Processus Restaurant">
+    
+    <bpmn:startEvent id="RestaurantStart" name="Client commande au restaurant">
+      <bpmn:outgoing>RestaurantFlow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    
+    <bpmn:task id="Task_ViewMenus" name="Client consulte menus (site/Facebook)">
+      <bpmn:incoming>RestaurantFlow_1</bpmn:incoming>
+      <bpmn:outgoing>RestaurantFlow_2</bpmn:outgoing>
+    </bpmn:task>
+    
+    <bpmn:task id="Task_PlaceOrder" name="Client passe commande">
+      <bpmn:incoming>RestaurantFlow_2</bpmn:incoming>
+      <bpmn:outgoing>RestaurantFlow_3</bpmn:outgoing>
+    </bpmn:task>
+    
+    <bpmn:exclusiveGateway id="RestaurantGateway" name="Client a une réservation?">
+      <bpmn:incoming>RestaurantFlow_3</bpmn:incoming>
+      <bpmn:outgoing>RestaurantFlow_4_YES</bpmn:outgoing>
+      <bpmn:outgoing>RestaurantFlow_4_NO</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    
+    <bpmn:task id="Task_CombinedInvoice" name="Additionner avec facture chambre (lieu de paiement)">
+      <bpmn:incoming>RestaurantFlow_4_YES</bpmn:incoming>
+      <bpmn:outgoing>RestaurantFlow_5</bpmn:outgoing>
+    </bpmn:task>
+    
+    <bpmn:task id="Task_SeparateInvoice" name="Créer facture restaurant séparée">
+      <bpmn:incoming>RestaurantFlow_4_NO</bpmn:incoming>
+      <bpmn:outgoing>RestaurantFlow_5</bpmn:outgoing>
+    </bpmn:task>
+    
+    <bpmn:task id="Task_PrepareFood" name="Restaurant prépare les plats">
+      <bpmn:incoming>RestaurantFlow_5</bpmn:incoming>
+      <bpmn:outgoing>RestaurantFlow_6</bpmn:outgoing>
+    </bpmn:task>
+    
+    <bpmn:task id="Task_ServeFood" name="Restaurant sert la commande">
+      <bpmn:incoming>RestaurantFlow_6</bpmn:incoming>
+      <bpmn:outgoing>RestaurantFlow_7</bpmn:outgoing>
+    </bpmn:task>
+    
+    <bpmn:endEvent id="RestaurantEnd" name="Commande complétée">
+      <bpmn:incoming>RestaurantFlow_7</bpmn:incoming>
+    </bpmn:endEvent>
+    
+    <bpmn:sequenceFlow id="RestaurantFlow_1" sourceRef="RestaurantStart" targetRef="Task_ViewMenus"/>
+    <bpmn:sequenceFlow id="RestaurantFlow_2" sourceRef="Task_ViewMenus" targetRef="Task_PlaceOrder"/>
+    <bpmn:sequenceFlow id="RestaurantFlow_3" sourceRef="Task_PlaceOrder" targetRef="RestaurantGateway"/>
+    <bpmn:sequenceFlow id="RestaurantFlow_4_YES" sourceRef="RestaurantGateway" targetRef="Task_CombinedInvoice" name="Oui"/>
+    <bpmn:sequenceFlow id="RestaurantFlow_4_NO" sourceRef="RestaurantGateway" targetRef="Task_SeparateInvoice" name="Non"/>
+    <bpmn:sequenceFlow id="RestaurantFlow_5" sourceRef="Task_CombinedInvoice" targetRef="Task_PrepareFood"/>
+    <bpmn:sequenceFlow id="RestaurantFlow_5b" sourceRef="Task_SeparateInvoice" targetRef="Task_PrepareFood"/>
+    <bpmn:sequenceFlow id="RestaurantFlow_6" sourceRef="Task_PrepareFood" targetRef="Task_ServeFood"/>
+    <bpmn:sequenceFlow id="RestaurantFlow_7" sourceRef="Task_ServeFood" targetRef="RestaurantEnd"/>
+    
+  </bpmn:process>
+
+  <!-- ========================================================================
+       DIAGRAMME DI (Informations de visualisation)
+       ======================================================================== -->
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="HotelProcess">
+      <!-- Notes: Les positions exactes peuvent être générées par Camunda Modeler -->
+    </bpmndi:BPMNPlane>
+    <bpmndi:BPMNPlane id="BPMNPlane_2" bpmnElement="RestaurantProcess">
+      <!-- Notes: Les positions exactes peuvent être générées par Camunda Modeler -->
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+</bpmn:definitions>

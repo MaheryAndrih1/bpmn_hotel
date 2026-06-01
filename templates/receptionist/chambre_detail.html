@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Détail Chambre - Gestion Hôtel{% endblock %}
+
+{% block content %}
+<h2>🛏️ Chambre {{ chambre.numero }}</h2>
+
+<div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
+    <strong>Catégorie:</strong>
+    <p>{{ chambre.categorie.get_nom_display }}</p>
+    
+    <strong>Tarif par Nuit:</strong>
+    <p>{{ chambre.categorie.tarif_par_nuit }}€</p>
+    
+    <strong>Statut:</strong>
+    <p>
+        {% if chambre.statut == 'PROPRE' %}
+            <span class="status-propre">● {{ chambre.get_statut_display }}</span>
+        {% elif chambre.statut == 'OCCUPEE' %}
+            <span class="status-occupee">● {{ chambre.get_statut_display }}</span>
+        {% elif chambre.statut == 'EN_MENAGE' %}
+            <span class="status-menage">● {{ chambre.get_statut_display }}</span>
+        {% else %}
+            <span class="status-sale">● {{ chambre.get_statut_display }}</span>
+        {% endif %}
+    </p>
+</div>
+
+<h3>📦 Stock Articles</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Article</th>
+            <th>Quantité</th>
+            <th>Mis à jour</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in stock %}
+        <tr>
+            <td>{{ item.article.get_nom_display }}</td>
+            <td>
+                {% if item.quantite == 0 %}
+                    <span style="color: red;">⚠️ {{ item.quantite }}</span>
+                {% elif item.quantite == 1 %}
+                    <span style="color: green;">✓ {{ item.quantite }}</span>
+                {% else %}
+                    {{ item.quantite }}
+                {% endif %}
+            </td>
+            <td>{{ item.date_mise_a_jour|date:"d/m/Y H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3" style="text-align: center; color: #999;">Pas d'articles</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="/chambres/" class="btn" style="margin-top: 20px;">← Retour</a>
+
+{% endblock %}
